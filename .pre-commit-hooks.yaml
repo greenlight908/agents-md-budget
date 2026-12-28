@@ -1,0 +1,18 @@
+# Hooks this package exposes to CONSUMERS via pre-commit's remote-repo mechanism.
+#
+#   - repo: https://github.com/greenlight908/agents-md-budget
+#     rev: <commit sha>  # v0.1.0
+#     hooks:
+#       - id: check-agents-md-budget
+#
+# (This is distinct from .pre-commit-config.yaml, which is THIS repo's own dev hooks.)
+- id: check-agents-md-budget
+  name: Check AGENTS.md stays within its line budget
+  description: Fail if an AGENTS.md or CLAUDE.md grows past the shrink-only baseline in .agents-md-budget.json, or if the change raises that baseline.
+  # `python -m`, not the console script: Windows Smart App Control blocks the unsigned .exe
+  # that pip generates for one.
+  entry: python -m agents_md_budget
+  language: python
+  pass_filenames: false
+  # An @import can name any file and a commit may only delete one, so no `files:` filter is safe.
+  always_run: true

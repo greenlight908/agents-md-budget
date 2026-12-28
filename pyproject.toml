@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agents-md-budget"
+version = "0.1.0"
+description = "Pre-commit hook: hold AGENTS.md / CLAUDE.md files to a shrink-only line budget."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "greenlight" }]
+keywords = ["pre-commit", "agents-md", "claude-md", "budget", "ratchet"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+# Zero runtime dependencies -- stdlib only, so it installs trivially in any CI runner.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/greenlight908/agents-md-budget"
+Issues = "https://github.com/greenlight908/agents-md-budget/issues"
+
+# For running by hand. The pre-commit hook uses `python -m agents_md_budget` instead (see
+# .pre-commit-hooks.yaml).
+[project.scripts]
+check-agents-md-budget = "agents_md_budget.cli:main"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.400",
+    "pytest>=8",
+    "ruff>=0.11",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agents_md_budget"]
+
+[tool.ruff]
+# Line length is not enforced (see the estate ruff baseline).
+line-length = 320
+
+[tool.ruff.lint]
+select = ["C901", "E", "F", "I", "UP", "B", "S", "SIM", "C4", "RUF", "PERF101", "PERF401"]
+ignore = [
+    "E501",   # line length -- not enforced
+    "S101",   # assert -- legitimate in tests and invariants
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S603", "S607"]  # tests run git on repos they build
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
